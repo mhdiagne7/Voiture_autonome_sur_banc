@@ -1,0 +1,13 @@
+# Sequence 1 : conduite en mode MANUEL, changement de sens par PRET, E-Stop
+INIT_OK         # INIT -> PRET (ressources conformes)
+DEPART_MAN_AV   # PRET -> MANUEL_AV (User)
+DEPART_MAN_AR   # sans effet en marche : le sens ne change pas
+ARRET           # MANUEL_AV -> PRET (User)
+DEPART_MAN_AR   # PRET -> MANUEL_AR
+OBSTACLE        # MANUEL_AR -> ARRET_EVENEMENT (PIR)
+ARRET           # sans effet : seul ACQUIT fait sortir
+ACQUIT          # ARRET_EVENEMENT -> PRET (signal PIR a 0, puis Fn)
+DEPART_MAN_AV   # PRET -> MANUEL_AV
+ESTOP           # MANUEL_AV -> ARRET_URGENCE
+DEPART_MAN_AV   # sans effet en urgence
+ACQUIT          # ARRET_URGENCE -> PRET (E-Stop relache, puis Fn ou Touch En)

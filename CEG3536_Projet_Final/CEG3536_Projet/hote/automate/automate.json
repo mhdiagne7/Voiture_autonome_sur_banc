@@ -1,0 +1,113 @@
+{
+  "nom": "vehicule",
+  "description": "Automate du vehicule (projet final CEG 3536, E15, composante L5-B). Le sens de marche est represente par des etats distincts (MANUEL_AV, MANUEL_AR, AUTONOME_AV, AUTONOME_AR) pour que l'outil verifie que le sens ne change qu'en passant par PRET. Le mode (MANUEL ou AUTONOME) choisi en PRET par Next/Back et la cause d'un arret sont des variables de fsm.c : fsm.c choisit l'entree DEPART_xx selon le mode et le prochain sens, et ne produit ACQUIT que lorsque la cause a disparu (E-Stop relache, defaut disparu, signal PIR a 0, feu eteint, temperature revenue a 45,0 C). Les entrees sont classees par priorite decroissante (section 4.6) ; fsm.c applique automate_choisir() quand plusieurs conditions sont vraies au meme tick.",
+
+  "entrees": [
+    "ESTOP",
+    "DEFAUT",
+    "THERMIQUE",
+    "OBSTACLE",
+    "FEU",
+    "FIN",
+    "ACQUIT",
+    "ARRET",
+    "DEPART_MAN_AV",
+    "DEPART_MAN_AR",
+    "DEPART_AUT_AV",
+    "DEPART_AUT_AR",
+    "INIT_OK"
+  ],
+
+  "sorties": ["moteur", "sens", "autonome", "del", "alarme", "etat_telem"],
+
+  "initial": "INIT",
+
+  "etats": {
+    "INIT":            { "moteur": 0, "sens": 0, "autonome": 0, "del": 1, "alarme": 0, "etat_telem": 5 },
+    "PRET":            { "moteur": 0, "sens": 0, "autonome": 0, "del": 1, "alarme": 0, "etat_telem": 0 },
+    "MANUEL_AV":       { "moteur": 1, "sens": 1, "autonome": 0, "del": 2, "alarme": 0, "etat_telem": 1 },
+    "MANUEL_AR":       { "moteur": 1, "sens": 2, "autonome": 0, "del": 3, "alarme": 0, "etat_telem": 2 },
+    "AUTONOME_AV":     { "moteur": 1, "sens": 1, "autonome": 1, "del": 2, "alarme": 0, "etat_telem": 1 },
+    "AUTONOME_AR":     { "moteur": 1, "sens": 2, "autonome": 1, "del": 3, "alarme": 0, "etat_telem": 2 },
+    "ARRET_EVENEMENT": { "moteur": 0, "sens": 0, "autonome": 0, "del": 4, "alarme": 2, "etat_telem": 4 },
+    "ARRET_URGENCE":   { "moteur": 0, "sens": 0, "autonome": 0, "del": 4, "alarme": 1, "etat_telem": 3 },
+    "DEFAUT":          { "moteur": 0, "sens": 0, "autonome": 0, "del": 1, "alarme": 3, "etat_telem": 6 }
+  },
+
+  "sorties_legende": {
+    "moteur": "1 = moteur autorise (STB = 1, commande transmise), 0 = commande nulle et STB = 0",
+    "sens": "0 = aucun, 1 = avant (AI1), 2 = arriere (AI2)",
+    "autonome": "1 = mode AUTONOME en marche (DEL Y2)",
+    "del": "1 = rouge fixe, 2 = verte, 3 = bleue, 4 = rouge clignotante (2 Hz)",
+    "alarme": "0 = aucune, 1 = son continu, 2 = bips repetes, 3 = bip court",
+    "etat_telem": "code de la colonne <etat> de la telemetrie (0 ARRET, 1 AV, 2 AR, 3 URGENCE, 4 EVENEMENT, 5 INIT, 6 DEFAUT)"
+  },
+
+  "transitions": [
+    { "de": "*", "sur": "ESTOP", "vers": "ARRET_URGENCE" },
+
+    { "de": ["INIT", "PRET", "MANUEL_AV", "MANUEL_AR", "AUTONOME_AV", "AUTONOME_AR", "ARRET_EVENEMENT"],
+      "sur": "DEFAUT", "vers": "DEFAUT" },
+    { "de": ["ARRET_URGENCE", "DEFAUT"], "sur": "DEFAUT", "vers": "=" },
+
+    { "de": ["PRET", "MANUEL_AV", "MANUEL_AR", "AUTONOME_AV", "AUTONOME_AR"],
+      "sur": "THERMIQUE", "vers": "ARRET_EVENEMENT" },
+    { "de": ["INIT", "ARRET_EVENEMENT", "ARRET_URGENCE", "DEFAUT"], "sur": "THERMIQUE", "vers": "=" },
+
+    { "de": ["MANUEL_AV", "MANUEL_AR", "AUTONOME_AV", "AUTONOME_AR"],
+      "sur": "OBSTACLE", "vers": "ARRET_EVENEMENT" },
+    { "de": ["INIT", "PRET", "ARRET_EVENEMENT", "ARRET_URGENCE", "DEFAUT"], "sur": "OBSTACLE", "vers": "=" },
+
+    { "de": ["AUTONOME_AV", "AUTONOME_AR"], "sur": "FEU", "vers": "ARRET_EVENEMENT" },
+    { "de": ["INIT", "PRET", "MANUEL_AV", "MANUEL_AR", "ARRET_EVENEMENT", "ARRET_URGENCE", "DEFAUT"],
+      "sur": "FEU", "vers": "=" },
+
+    { "de": ["AUTONOME_AV", "AUTONOME_AR"], "sur": "FIN", "vers": "PRET" },
+    { "de": ["INIT", "PRET", "MANUEL_AV", "MANUEL_AR", "ARRET_EVENEMENT", "ARRET_URGENCE", "DEFAUT"],
+      "sur": "FIN", "vers": "=" },
+
+    { "de": ["ARRET_EVENEMENT", "ARRET_URGENCE", "DEFAUT"], "sur": "ACQUIT", "vers": "PRET" },
+    { "de": ["INIT", "PRET", "MANUEL_AV", "MANUEL_AR", "AUTONOME_AV", "AUTONOME_AR"], "sur": "ACQUIT", "vers": "=" },
+
+    { "de": ["MANUEL_AV", "MANUEL_AR", "AUTONOME_AV", "AUTONOME_AR"], "sur": "ARRET", "vers": "PRET" },
+    { "de": ["INIT", "PRET", "ARRET_EVENEMENT", "ARRET_URGENCE", "DEFAUT"], "sur": "ARRET", "vers": "=" },
+
+    { "de": "PRET", "sur": "DEPART_MAN_AV", "vers": "MANUEL_AV" },
+    { "de": "PRET", "sur": "DEPART_MAN_AR", "vers": "MANUEL_AR" },
+    { "de": "PRET", "sur": "DEPART_AUT_AV", "vers": "AUTONOME_AV" },
+    { "de": "PRET", "sur": "DEPART_AUT_AR", "vers": "AUTONOME_AR" },
+    { "de": ["INIT", "MANUEL_AV", "MANUEL_AR", "AUTONOME_AV", "AUTONOME_AR", "ARRET_EVENEMENT", "ARRET_URGENCE", "DEFAUT"],
+      "sur": ["DEPART_MAN_AV", "DEPART_MAN_AR", "DEPART_AUT_AV", "DEPART_AUT_AR"], "vers": "=" },
+
+    { "de": "INIT", "sur": "INIT_OK", "vers": "PRET" },
+    { "de": ["PRET", "MANUEL_AV", "MANUEL_AR", "AUTONOME_AV", "AUTONOME_AR", "ARRET_EVENEMENT", "ARRET_URGENCE", "DEFAUT"],
+      "sur": "INIT_OK", "vers": "=" }
+  ],
+
+  "invariants": [
+    { "nom": "(impose) moteur interdit dans INIT, PRET, ARRET_EVENEMENT, ARRET_URGENCE et DEFAUT",
+      "type": "sortie", "etats": ["INIT", "PRET", "ARRET_EVENEMENT", "ARRET_URGENCE", "DEFAUT"],
+      "sortie": "moteur", "valeur": 0 },
+    { "nom": "(impose) aucune reprise directe d'un arret ou d'un defaut vers la marche",
+      "type": "interdit", "de": ["ARRET_EVENEMENT", "ARRET_URGENCE", "DEFAUT"],
+      "vers": ["MANUEL_AV", "MANUEL_AR", "AUTONOME_AV", "AUTONOME_AR"] },
+    { "nom": "(impose) E-Stop mene a ARRET_URGENCE depuis tous les etats",
+      "type": "toujours", "sur": "ESTOP", "vers": "ARRET_URGENCE" },
+    { "nom": "(impose) pas de passage direct de la marche avant a la marche arriere",
+      "type": "interdit", "de": ["MANUEL_AV", "AUTONOME_AV"], "vers": ["MANUEL_AR", "AUTONOME_AR"] },
+    { "nom": "(impose) pas de passage direct de la marche arriere a la marche avant",
+      "type": "interdit", "de": ["MANUEL_AR", "AUTONOME_AR"], "vers": ["MANUEL_AV", "AUTONOME_AV"] },
+    { "nom": "(ajoute) un defaut mene a DEFAUT depuis tout etat sauf ARRET_URGENCE (priorite E-Stop > defaut)",
+      "type": "toujours", "sur": "DEFAUT", "vers": "DEFAUT", "sauf": ["ARRET_URGENCE"] },
+    { "nom": "(ajoute) aucune marche sans verification des ressources (INIT ne mene jamais a la marche)",
+      "type": "interdit", "de": ["INIT"], "vers": ["MANUEL_AV", "MANUEL_AR", "AUTONOME_AV", "AUTONOME_AR"] },
+    { "nom": "(ajoute) son continu (urgence) implique moteur arrete",
+      "type": "sortie", "si": { "alarme": 1 }, "alors": { "moteur": 0 } },
+    { "nom": "(ajoute) mode AUTONOME implique moteur autorise (Y2 seulement en marche autonome)",
+      "type": "sortie", "si": { "autonome": 1 }, "alors": { "moteur": 1 } },
+    { "nom": "(ajoute) aucun etat piege : PRET reste toujours atteignable",
+      "type": "retour", "vers": "PRET" },
+    { "nom": "(ajoute) tous les etats sont accessibles depuis INIT",
+      "type": "accessible" }
+  ]
+}

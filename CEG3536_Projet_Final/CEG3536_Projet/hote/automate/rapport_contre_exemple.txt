@@ -1,0 +1,54 @@
+automate.py 1.0 — rapport de verification
+table      : automate_contre_exemple.json  (automate « vehicule »)
+somme      : 87513255  (empreinte de la table; reprise dans le code genere)
+etats      : 9 (9 accessibles) — initial : INIT
+entrees    : 13, par priorite decroissante : ESTOP, DEFAUT, THERMIQUE, OBSTACLE, FEU, FIN, ACQUIT, ARRET, DEPART_MAN_AV, DEPART_MAN_AR, DEPART_AUT_AV, DEPART_AUT_AR, INIT_OK
+sorties    : moteur, sens, autonome, del, alarme, etat_telem
+couples    : 117 (etat accessible, entree) explores; 23 transitions ecrites
+
+TABLE DE TRANSITIONS (ligne = etat, colonne = entree; « . » = rester; « ? » = absente)
+                  ESTOP           DEFAUT          THERMIQUE       OBSTACLE        FEU             FIN             ACQUIT          ARRET           DEPART_MAN_AV   DEPART_MAN_AR   DEPART_AUT_AV   DEPART_AUT_AR   INIT_OK        
+  INIT            ARRET_URGENCE   DEFAUT          .               .               .               .               .               .               .               .               .               .               PRET
+  PRET            ARRET_URGENCE   DEFAUT          ARRET_EVENEMENT .               .               .               .               .               MANUEL_AV       MANUEL_AR       AUTONOME_AV     AUTONOME_AR     .
+  MANUEL_AV       ARRET_URGENCE   DEFAUT          ARRET_EVENEMENT ARRET_EVENEMENT .               .               .               PRET            .               .               .               .               .
+  MANUEL_AR       ARRET_URGENCE   DEFAUT          ARRET_EVENEMENT ARRET_EVENEMENT .               .               .               PRET            .               .               .               .               .
+  AUTONOME_AV     ARRET_URGENCE   DEFAUT          ARRET_EVENEMENT ARRET_EVENEMENT ARRET_EVENEMENT PRET            .               PRET            .               .               .               .               .
+  AUTONOME_AR     ARRET_URGENCE   DEFAUT          ARRET_EVENEMENT ARRET_EVENEMENT ARRET_EVENEMENT PRET            .               PRET            .               .               .               .               .
+  ARRET_EVENEMENT ARRET_URGENCE   DEFAUT          .               .               .               .               AUTONOME_AV     .               .               .               .               .               .
+  ARRET_URGENCE   .               .               .               .               .               .               PRET            .               .               .               .               .               .
+  DEFAUT          ARRET_URGENCE   .               .               .               .               .               PRET            .               .               .               .               .               .
+
+SORTIES PAR ETAT
+  INIT            moteur=0  sens=0  autonome=0  del=1  alarme=0  etat_telem=5
+  PRET            moteur=0  sens=0  autonome=0  del=1  alarme=0  etat_telem=0
+  MANUEL_AV       moteur=1  sens=1  autonome=0  del=2  alarme=0  etat_telem=1
+  MANUEL_AR       moteur=1  sens=2  autonome=0  del=3  alarme=0  etat_telem=2
+  AUTONOME_AV     moteur=1  sens=1  autonome=1  del=2  alarme=0  etat_telem=1
+  AUTONOME_AR     moteur=1  sens=2  autonome=1  del=3  alarme=0  etat_telem=2
+  ARRET_EVENEMENT moteur=0  sens=0  autonome=0  del=4  alarme=2  etat_telem=4
+  ARRET_URGENCE   moteur=0  sens=0  autonome=0  del=4  alarme=1  etat_telem=3
+  DEFAUT          moteur=0  sens=0  autonome=0  del=1  alarme=3  etat_telem=6
+
+CONTROLES
+  determinisme : OK
+  completude   : OK
+  invariant  1 (sortie) : OK     (impose) moteur interdit dans INIT, PRET, ARRET_EVENEMENT, ARRET_URGENCE et DEFAUT
+  invariant  2 (interdit) : ECHEC  (impose) aucune reprise directe d'un arret ou d'un defaut vers la marche
+  invariant  3 (toujours) : OK     (impose) E-Stop mene a ARRET_URGENCE depuis tous les etats
+  invariant  4 (interdit) : OK     (impose) pas de passage direct de la marche avant a la marche arriere
+  invariant  5 (interdit) : OK     (impose) pas de passage direct de la marche arriere a la marche avant
+  invariant  6 (toujours) : OK     (ajoute) un defaut mene a DEFAUT depuis tout etat sauf ARRET_URGENCE (priorite E-Stop > defaut)
+  invariant  7 (interdit) : OK     (ajoute) aucune marche sans verification des ressources (INIT ne mene jamais a la marche)
+  invariant  8 (sortie) : OK     (ajoute) son continu (urgence) implique moteur arrete
+  invariant  9 (sortie) : OK     (ajoute) mode AUTONOME implique moteur autorise (Y2 seulement en marche autonome)
+  invariant 10 (retour) : OK     (ajoute) aucun etat piege : PRET reste toujours atteignable
+  invariant 11 (accessible) : OK     (ajoute) tous les etats sont accessibles depuis INIT
+
+ERREURS ET CONTRE-EXEMPLES
+  1. INVARIANT : « (impose) aucune reprise directe d'un arret ou d'un defaut vers la marche » : transition interdite ARRET_EVENEMENT --ACQUIT--> AUTONOME_AV (transition n. 13)
+     contre-exemple : INIT --INIT_OK--> PRET --THERMIQUE--> ARRET_EVENEMENT --ACQUIT--> AUTONOME_AV
+     suite d'entrees : INIT_OK THERMIQUE ACQUIT
+
+RESULTAT : ECHEC — 1 erreur(s), 0 avis
+Portee : la verification porte sur ce modele fini. Elle ne prouve ni le materiel, ni les
+delais reels, ni la traduction des evenements en entrees (fsm.c), qui relevent des essais.

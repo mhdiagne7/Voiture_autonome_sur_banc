@@ -1,0 +1,13 @@
+0 - -> INIT moteur=0 sens=0 autonome=0 del=1 alarme=0 etat_telem=5
+1 DEFAUT -> DEFAUT moteur=0 sens=0 autonome=0 del=1 alarme=3 etat_telem=6
+2 INIT_OK -> DEFAUT moteur=0 sens=0 autonome=0 del=1 alarme=3 etat_telem=6
+3 ACQUIT -> PRET moteur=0 sens=0 autonome=0 del=1 alarme=0 etat_telem=0
+4 DEPART_AUT_AV -> AUTONOME_AV moteur=1 sens=1 autonome=1 del=2 alarme=0 etat_telem=1
+5 THERMIQUE -> ARRET_EVENEMENT moteur=0 sens=0 autonome=0 del=4 alarme=2 etat_telem=4
+6 DEFAUT -> DEFAUT moteur=0 sens=0 autonome=0 del=1 alarme=3 etat_telem=6
+7 ESTOP -> ARRET_URGENCE moteur=0 sens=0 autonome=0 del=4 alarme=1 etat_telem=3
+8 DEFAUT -> ARRET_URGENCE moteur=0 sens=0 autonome=0 del=4 alarme=1 etat_telem=3
+9 ACQUIT -> PRET moteur=0 sens=0 autonome=0 del=1 alarme=0 etat_telem=0
+10 DEPART_MAN_AV -> MANUEL_AV moteur=1 sens=1 autonome=0 del=2 alarme=0 etat_telem=1
+11 DEFAUT -> DEFAUT moteur=0 sens=0 autonome=0 del=1 alarme=3 etat_telem=6
+12 ACQUIT -> PRET moteur=0 sens=0 autonome=0 del=1 alarme=0 etat_telem=0

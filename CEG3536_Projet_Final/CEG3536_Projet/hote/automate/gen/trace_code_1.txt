@@ -1,0 +1,13 @@
+0 - -> INIT moteur=0 sens=0 autonome=0 del=1 alarme=0 etat_telem=5
+1 INIT_OK -> PRET moteur=0 sens=0 autonome=0 del=1 alarme=0 etat_telem=0
+2 DEPART_MAN_AV -> MANUEL_AV moteur=1 sens=1 autonome=0 del=2 alarme=0 etat_telem=1
+3 DEPART_MAN_AR -> MANUEL_AV moteur=1 sens=1 autonome=0 del=2 alarme=0 etat_telem=1
+4 ARRET -> PRET moteur=0 sens=0 autonome=0 del=1 alarme=0 etat_telem=0
+5 DEPART_MAN_AR -> MANUEL_AR moteur=1 sens=2 autonome=0 del=3 alarme=0 etat_telem=2
+6 OBSTACLE -> ARRET_EVENEMENT moteur=0 sens=0 autonome=0 del=4 alarme=2 etat_telem=4
+7 ARRET -> ARRET_EVENEMENT moteur=0 sens=0 autonome=0 del=4 alarme=2 etat_telem=4
+8 ACQUIT -> PRET moteur=0 sens=0 autonome=0 del=1 alarme=0 etat_telem=0
+9 DEPART_MAN_AV -> MANUEL_AV moteur=1 sens=1 autonome=0 del=2 alarme=0 etat_telem=1
+10 ESTOP -> ARRET_URGENCE moteur=0 sens=0 autonome=0 del=4 alarme=1 etat_telem=3
+11 DEPART_MAN_AV -> ARRET_URGENCE moteur=0 sens=0 autonome=0 del=4 alarme=1 etat_telem=3
+12 ACQUIT -> PRET moteur=0 sens=0 autonome=0 del=1 alarme=0 etat_telem=0

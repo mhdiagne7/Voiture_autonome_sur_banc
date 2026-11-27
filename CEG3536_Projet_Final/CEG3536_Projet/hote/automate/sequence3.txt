@@ -1,0 +1,13 @@
+# Sequence 3 : defauts, protection thermique, INIT en echec
+DEFAUT          # INIT -> DEFAUT (ressource absente au demarrage)
+INIT_OK         # sans effet en DEFAUT
+ACQUIT          # defaut disparu, puis Fn -> PRET
+DEPART_AUT_AV   # PRET -> AUTONOME_AV
+THERMIQUE       # 50,0 C atteint -> ARRET_EVENEMENT (cause THERMIQUE)
+DEFAUT          # defaut pendant l'arret -> DEFAUT (plus prioritaire)
+ESTOP           # DEFAUT -> ARRET_URGENCE
+DEFAUT          # sans effet en urgence (E-Stop plus prioritaire)
+ACQUIT          # ARRET_URGENCE -> PRET
+DEPART_MAN_AV   # PRET -> MANUEL_AV
+DEFAUT          # encodeur muet (E18) -> DEFAUT
+ACQUIT          # -> PRET

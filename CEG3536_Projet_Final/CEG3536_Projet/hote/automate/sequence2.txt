@@ -1,0 +1,11 @@
+# Sequence 2 : trajet AUTONOME avec feu rouge, limitation sans etat, fin de trajet
+INIT_OK         # INIT -> PRET
+DEPART_AUT_AV   # PRET -> AUTONOME_AV (mode AUTONOME choisi par Next/Back)
+FEU             # AUTONOME_AV -> ARRET_EVENEMENT (SW1)
+ACQUIT          # feu eteint (SW1), puis Fn -> PRET
+DEPART_AUT_AV   # reprise du trajet a la position atteinte
+FIN             # AUTONOME_AV -> PRET (fin du dernier segment)
+DEPART_AUT_AR   # PRET -> AUTONOME_AR
+FEU             # AUTONOME_AR -> ARRET_EVENEMENT
+ESTOP           # E-Stop pendant l'arret : ARRET_URGENCE (plus prioritaire)
+ACQUIT          # ARRET_URGENCE -> PRET
